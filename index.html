@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>AURA unlock</title>
+<link rel="stylesheet" href="style.css" integrity="sha384-GIzkTRXUH7uy9tNkLgeql2/BQfQXeO1ccpx2acPOq8TnzYK86kvrCgasCe/SAUr+">
+<script type="module" src="main.js" integrity="sha384-xe5DdiZJpSgQ/+IAZsNp5azX50D+og6vHlSBuNTmB5Xu7GD1VyEJf/OZlMSuCFnr" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+  <header class="appbar"><h1>AURA</h1></header>
+
+  <div id="steps" class="steps" hidden aria-hidden="true"><span>Create</span><span>Compare</span><span>Save</span></div>
+
+  <section id="banner" class="banner" role="status" hidden>
+    <svg id="banner-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+    <div>
+      <strong id="banner-title"></strong>
+      <p id="banner-text"></p>
+      <details id="banner-details" hidden><summary>Details</summary><pre id="banner-detail"></pre></details>
+    </div>
+  </section>
+
+  <section id="home" class="screen" hidden>
+    <div class="hero">
+      <span class="tile" data-icon="lock"></span>
+      <h2>Unlock a server</h2>
+      <p>This page keeps nothing. Open the link that <code>aura-server add</code> shows to pair a passkey or
+        security key, or the unlock link you saved when you paired.</p>
+    </div>
+    <form id="open-link" class="card">
+      <label for="link">Paste a link</label>
+      <input id="link" type="url" placeholder="https://…#unlock=…" autocomplete="off">
+      <button type="submit" class="primary">Open</button>
+    </form>
+  </section>
+
+  <section id="pair" class="screen" hidden>
+    <div class="hero">
+      <span class="tile" data-icon="key"></span>
+      <h2>Pair a passkey</h2>
+      <p>Keep <code>aura-server add</code> running on the server. Your browser asks you to create a passkey (or
+        touch your security key) and then to confirm it once more.</p>
+    </div>
+    <div class="card"><dl><dt data-icon="server">Server</dt><dd class="mono" id="pair-server"></dd></dl></div>
+    <div class="actions">
+      <button id="pair-start" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Create passkey and pair</button>
+    </div>
+  </section>
+
+  <section id="code" class="screen" hidden>
+    <h2 class="title">Same code on the server?</h2>
+    <p id="code-value" class="code" aria-live="polite"></p>
+    <p class="muted centered">The server shows a code too. They must be exactly the same.</p>
+    <div class="actions">
+      <button id="code-match" class="primary"><svg class="icon" data-icon="check" viewBox="0 0 24 24"></svg>The codes match</button>
+      <button id="code-differ" class="secondary"><svg class="icon" data-icon="x" viewBox="0 0 24 24"></svg>They are different</button>
+    </div>
+  </section>
+
+  <section id="paired" class="screen" hidden>
+    <div class="hero">
+      <span class="tile ok" data-icon="check"></span>
+      <h2>Paired</h2>
+      <p>Save this link. With it and your passkey or security key, any browser can unlock the server. It holds no
+        secret, but without it this page cannot find the server. If you lose it,
+        <code>aura-server clients --link</code> prints it again.</p>
+    </div>
+    <textarea id="paired-link" readonly rows="5" aria-label="Unlock link"></textarea>
+    <div class="actions">
+      <button id="paired-copy" class="primary">Copy link</button>
+      <button id="paired-download" class="secondary">Download as file</button>
+    </div>
+  </section>
+
+  <section id="unlock" class="screen" hidden>
+    <div class="hero">
+      <span class="tile" data-icon="lock"></span>
+      <h2>Unlock</h2>
+      <p>Confirm with your passkey or security key to ask the server whether it is waiting for its disk key.</p>
+    </div>
+    <div class="card"><dl><dt data-icon="server">Server</dt><dd class="mono" id="unlock-server"></dd></dl></div>
+    <div class="actions">
+      <button id="unlock-start" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Unlock with passkey or security key</button>
+    </div>
+  </section>
+
+  <section id="request" class="screen" hidden>
+    <div class="hero">
+      <span class="tile" data-icon="unlock"></span>
+      <h2>Unlock <span id="request-host"></span>?</h2>
+      <p>This server is waiting for its disk key. Only unlock it if you expect it to be booting.</p>
+    </div>
+    <div class="card raised"><dl id="request-facts"></dl></div>
+    <div class="actions">
+      <button id="request-unlock" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Unlock</button>
+      <div class="pair">
+        <button id="request-later" class="secondary">Not now</button>
+        <button id="request-decline" class="danger">Decline</button>
+      </div>
+    </div>
+  </section>
+
+  <p id="status" class="status" role="status" hidden><span class="spinner"></span><span id="status-text"></span></p>
+
+  <footer>
+    This page runs entirely in your browser and talks to your server directly (WebRTC). Whoever serves this page
+    could change it, so only use a copy you trust: see <code>docs/passkey.md</code>.
+  </footer>
+</main>
+</body>
+</html>
