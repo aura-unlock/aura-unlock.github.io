@@ -141,6 +141,9 @@ textarea, input {
 }
 input::placeholder { color: var(--text-variant); opacity: 0.8; }
 textarea { resize: vertical; }
+details.card > summary { cursor: pointer; font-weight: 500; }
+details.card[open] > summary { margin-bottom: 0.75rem; }
+details.card input { margin: 0.25rem 0 0.5rem; }
 
 /* ---- result banner: a tonal container with an icon, errors in red ---- */
 .banner { display: flex; gap: 1rem; align-items: flex-start; border-radius: 1.25rem; padding: 1rem 1.25rem; }

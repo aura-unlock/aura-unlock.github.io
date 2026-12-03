@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>AURA unlock</title>
-<link rel="stylesheet" href="style.css" integrity="sha384-GIzkTRXUH7uy9tNkLgeql2/BQfQXeO1ccpx2acPOq8TnzYK86kvrCgasCe/SAUr+">
-<script type="module" src="main.js" integrity="sha384-d0gp3s31yKChjKPJ+h26yWW9N83OQaiu5BMklcgt151/2HkcNPymw8ZvffF7Bs6+" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="style.css" integrity="sha384-AU2LPRjN43wl3aNr6+iGQqNqf5DfHuJ3yMUyX7dd/xX73izhVAmmjS9FD4GjGW3W">
+<script type="module" src="main.js" integrity="sha384-yd9HdfSjBglpBjc5sPNaH02G08v+N62oIaMat0iu2usjWvyuM6mQn5EtnK8vJ1SI" crossorigin="anonymous"></script>
 </head>
 <body>
 <main>
@@ -28,13 +28,23 @@
     <div class="hero">
       <span class="tile" data-icon="lock"></span>
       <h2>Unlock a server</h2>
-      <p>This page keeps nothing. Open the link that <code>aura-server add</code> shows to pair a passkey or
-        security key, or the unlock link you saved when you paired.</p>
+      <p>Your passkey knows its server. Choose it from your passkey list and confirm. To pair a new passkey or
+        security key, open the link that <code>aura-server add</code> shows. This page keeps nothing.</p>
     </div>
+    <div class="actions">
+      <button id="select-start" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Select server</button>
+    </div>
+    <details class="card" id="select-more">
+      <summary>Server not reachable? Enter its address</summary>
+      <label for="select-address">IP address and port</label>
+      <input id="select-address" type="text" inputmode="url" placeholder="192.0.2.10:9001" autocomplete="off" spellcheck="false">
+      <p class="muted">Only the address changes. The certificate and the server's identity still come from the passkey,
+        so a wrong address cannot impersonate your server.</p>
+    </details>
     <form id="open-link" class="card">
-      <label for="link">Paste a link</label>
+      <label for="link">Or open a link</label>
       <input id="link" type="url" placeholder="https://…#unlock=…" autocomplete="off">
-      <button type="submit" class="primary">Open</button>
+      <button type="submit" class="secondary">Open</button>
     </form>
   </section>
 
@@ -46,6 +56,13 @@
         touch your security key) and then to confirm it once more.</p>
     </div>
     <div class="card"><dl><dt data-icon="server">Server</dt><dd class="mono" id="pair-server"></dd></dl></div>
+    <div class="card">
+      <label for="pair-name">Name in your passkey list</label>
+      <input id="pair-name" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+    </div>
+    <p id="pair-warning" class="muted" hidden>This server has an IPv6 address, so its passkey has no room for a random part.
+      A passkey for this server that this authenticator or password manager already holds is replaced by the new one.
+      After pairing, remove the old entry with <code>aura-server revoke</code>.</p>
     <div class="actions">
       <button id="pair-start" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Create passkey and pair</button>
     </div>
@@ -65,15 +82,21 @@
     <div class="hero">
       <span class="tile ok" data-icon="check"></span>
       <h2>Paired</h2>
-      <p>Save this link. With it and your passkey or security key, any browser can unlock the server. It holds no
-        secret, but without it this page cannot find the server. If you lose it,
-        <code>aura-server clients --link</code> prints it again.</p>
+      <p id="paired-found">Next time, open this page and choose <strong>Select server</strong>. The passkey
+        knows where its server is. If the server's address ever changes, enter the new one there, or use the
+        unlock link below.</p>
+      <p id="paired-linked" hidden>This passkey is not in your passkey list, so this page cannot find the server
+        from it. Save this link: with it and your passkey or security key, any browser can unlock the server.</p>
     </div>
-    <textarea id="paired-link" readonly rows="5" aria-label="Unlock link"></textarea>
-    <div class="actions">
-      <button id="paired-copy" class="primary">Copy link</button>
-      <button id="paired-download" class="secondary">Download as file</button>
-    </div>
+    <details id="paired-details" class="card">
+      <summary>Unlock link</summary>
+      <p class="muted">It holds no secret. If you lose it, <code>aura-server clients --link</code> prints it again.</p>
+      <textarea id="paired-link" readonly rows="5" aria-label="Unlock link"></textarea>
+      <div class="actions">
+        <button id="paired-copy" class="primary">Copy link</button>
+        <button id="paired-download" class="secondary">Download as file</button>
+      </div>
+    </details>
   </section>
 
   <section id="unlock" class="screen" hidden>
