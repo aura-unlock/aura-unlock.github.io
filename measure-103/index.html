@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-idYGA3hjWYg2vMBwWYWlNktZBjTMGRcfkvn+FOdfGL8='; style-src 'sha256-FWlGuZ0aVfyZL65NTV7ZGKKdAmPDdN02sLbJ33z9X/s='; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w/NbG5EDyjfq6NKzsgV8sRR72MzpRzCaJLwjREviKH4='; style-src 'sha256-FWlGuZ0aVfyZL65NTV7ZGKKdAmPDdN02sLbJ33z9X/s='; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <title>measure-103: WebAuthn measurement</title>
 <style>
@@ -35,6 +35,7 @@ textarea { min-height: 6rem; }
 <ol class="steps">
 <li>Open this page on the device you test, in the browser you test.</li>
 <li>Run the steps in order: 0, 1, 2, 3, 4. Each click adds one result row below.</li>
+<li>To test the PIN question: with a security key, run step 2 once with discouraged and once with required (reload between runs is not needed), then step 3; compare prf_equals_step2.</li>
 <li>For each step, count the prompts you saw (system dialogs, PIN or biometric, touches) and write the counts in the notes.</li>
 <li>Enter the total number of prompts, choose the device, and press "Copy result".</li>
 <li>Paste the copied JSON as a comment on aura-unlock/AURA#103, and nothing else.</li>
@@ -102,6 +103,20 @@ textarea { min-height: 6rem; }
   const stamp = () => new Date().toISOString().slice(0, 16).replace("T", " ");
   const getAuthData = (r) => (typeof r.getAuthenticatorData === "function" ? new Uint8Array(r.getAuthenticatorData()) : new Uint8Array(r.authenticatorData));
   const nullable = (v) => (v === undefined ? null : v);
+  const FP_TAG = enc.encode("measure-103-prf-fingerprint");
+
+  // PRF output of a credential, or null. The bytes stay in memory and are never printed.
+  function prfBytes(cred) {
+    const prf = cred.getClientExtensionResults().prf;
+    const first = prf && prf.results && prf.results.first;
+    return first ? new Uint8Array(first) : null;
+  }
+  // First 8 hex chars of SHA-256("measure-103-prf-fingerprint" || prf): a short public fingerprint.
+  async function prfFp(bytes) {
+    if (!bytes) return null;
+    return hex((await sha256(concat(FP_TAG, bytes))).slice(0, 4));
+  }
+  const sameOrNull = (a, b) => (a && b ? bytesEqual(a, b) : null);
 
   function parseAuth(a) {
     if (a.length < 37) throw new Error("authenticatorData is " + a.length + " bytes, shorter than 37");
@@ -205,12 +220,13 @@ textarea { min-height: 6rem; }
     const pk = typeof r.getPublicKey === "function" ? r.getPublicKey() : null;
     const alg = typeof r.getPublicKeyAlgorithm === "function" ? r.getPublicKeyAlgorithm() : null;
     const rawId = new Uint8Array(cred.rawId);
-    st.created = { rawId: rawId, spki: pk ? new Uint8Array(pk) : null, alg: alg };
-    const first = res.prf && res.prf.results && res.prf.results.first;
+    const prf = prfBytes(cred);
+    st.created = { rawId: rawId, spki: pk ? new Uint8Array(pk) : null, alg: alg, prf: prf };
     return {
       prf_enabled: nullable(res.prf && res.prf.enabled),
-      prf_results_present: !!first,
-      prf_result_bytes: first ? first.byteLength : null,
+      prf_results_present: !!prf,
+      prf_result_bytes: prf ? prf.byteLength : null,
+      prf_fp: await prfFp(prf),
       transports: typeof r.getTransports === "function" ? r.getTransports() : null,
       authenticator_attachment: nullable(cred.authenticatorAttachment),
       flags: auth.flags,
@@ -225,20 +241,31 @@ textarea { min-height: 6rem; }
   async function step2() {
     const uv = $("pick-uv").value;
     const cred = await navigator.credentials.get({
-      publicKey: { rpId: RP_ID, challenge: rand(32), userVerification: uv, timeout: TIMEOUT },
+      publicKey: {
+        rpId: RP_ID,
+        challenge: rand(32),
+        userVerification: uv,
+        extensions: { prf: { eval: { first: st.salt } } },
+        timeout: TIMEOUT,
+      },
     });
     const r = cred.response;
     const auth = parseAuth(getAuthData(r));
     const rawId = new Uint8Array(cred.rawId);
     const handle = r.userHandle ? new Uint8Array(r.userHandle) : null;
     const stored = sessionStorage.getItem(USER_KEY);
-    st.picked = { rawId: rawId };
+    const prf = prfBytes(cred);
+    st.picked = { rawId: rawId, prf: prf };
     return {
       user_verification_requested: uv,
       flags: auth.flags,
       sign_count: auth.signCount,
       authenticator_attachment: nullable(cred.authenticatorAttachment),
       credential_id_prefix: prefix(rawId),
+      prf_results_present: !!prf,
+      prf_result_bytes: prf ? prf.byteLength : null,
+      prf_fp: await prfFp(prf),
+      prf_equals_step1: st.created ? sameOrNull(prf, st.created.prf) : null,
       same_credential_as_step1: st.created ? bytesEqual(rawId, st.created.rawId) : null,
       user_handle_present: !!handle,
       user_handle_prefix: handle ? prefix(handle) : null,
@@ -267,8 +294,7 @@ textarea { min-height: 6rem; }
     const rawId = new Uint8Array(cred.rawId);
     const handle = r.userHandle ? new Uint8Array(r.userHandle) : null;
     const stored = sessionStorage.getItem(USER_KEY);
-    const prf = cred.getClientExtensionResults().prf;
-    const first = prf && prf.results && prf.results.first;
+    const prf = prfBytes(cred);
     const rpIdOk = bytesEqual(auth.rpIdHash, await sha256(enc.encode(RP_ID)));
     const sig = await verifySignature(st.created, authBytes, cdBuf, new Uint8Array(r.signature));
     return {
@@ -279,8 +305,10 @@ textarea { min-height: 6rem; }
       same_credential_as_step1: st.created ? bytesEqual(rawId, st.created.rawId) : null,
       user_handle_present: !!handle,
       user_handle_matches_step1: handle && stored ? hex(handle) === stored : null,
-      prf_results_present: !!first,
-      prf_result_bytes: first ? first.byteLength : null,
+      prf_results_present: !!prf,
+      prf_result_bytes: prf ? prf.byteLength : null,
+      prf_fp: await prfFp(prf),
+      prf_equals_step2: st.picked ? sameOrNull(prf, st.picked.prf) : null,
       client_data_type: cd.type,
       client_data_challenge_echo: cd.challenge,
       client_data_challenge_matches: cd.challenge === b64u(challenge),
@@ -305,15 +333,16 @@ textarea { min-height: 6rem; }
     });
     const r = cred.response;
     const auth = parseAuth(getAuthData(r));
-    const prf = cred.getClientExtensionResults().prf;
-    const first = prf && prf.results && prf.results.first;
+    const prf = prfBytes(cred);
     return {
       flags: auth.flags,
       sign_count: auth.signCount,
       authenticator_attachment: nullable(cred.authenticatorAttachment),
       credential_id_prefix: prefix(new Uint8Array(cred.rawId)),
-      prf_results_present: !!first,
-      prf_result_bytes: first ? first.byteLength : null,
+      prf_results_present: !!prf,
+      prf_result_bytes: prf ? prf.byteLength : null,
+      prf_fp: await prfFp(prf),
+      prf_equals_step2: st.picked ? sameOrNull(prf, st.picked.prf) : null,
     };
   }
 
