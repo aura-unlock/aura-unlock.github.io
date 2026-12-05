@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <title>AURA unlock</title>
 <link rel="stylesheet" href="style.css" integrity="sha384-AU2LPRjN43wl3aNr6+iGQqNqf5DfHuJ3yMUyX7dd/xX73izhVAmmjS9FD4GjGW3W">
-<script type="module" src="main.js" integrity="sha384-vX7UwsYPw5FUrWSX5aond3IfosWj+lMfpkYSLhjziy90DjDZuI2p7UfYZUKCyuCM" crossorigin="anonymous"></script>
+<script type="module" src="main.js" integrity="sha384-kltzc3goBlo/Z4WlUGL17hIOcklQJL4UrqkB6Njidx0BRdfbFMMC7e/cD6BTUaCx" crossorigin="anonymous"></script>
 </head>
 <body>
 <main>
@@ -59,6 +59,7 @@
     <div class="card">
       <label for="pair-name">Name in your passkey list</label>
       <input id="pair-name" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+      <p class="muted">The passkey provider (Apple, Google, a password manager) sees this name.</p>
     </div>
     <p id="pair-warning" class="muted" hidden>This server has an IPv6 address, so its passkey has no room for a random part.
       A passkey for this server that this authenticator or password manager already holds is replaced by the new one.
