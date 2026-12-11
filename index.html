@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <title>AURA unlock</title>
 <link rel="stylesheet" href="style.css" integrity="sha384-AU2LPRjN43wl3aNr6+iGQqNqf5DfHuJ3yMUyX7dd/xX73izhVAmmjS9FD4GjGW3W">
-<script type="module" src="main.js" integrity="sha384-+CjmlBSi2Eb4DopkPOhDZcWLjSVDatgsAcc1qcSpvDPGopbMhPVFK5p5KvrrA4Lt" crossorigin="anonymous"></script>
+<script type="module" src="main.js" integrity="sha384-kAPIFyDwgavOQUYZ+K28jNUyu51f/glkk6TNTwHxxWncmZA4zVuV36nR2owMTeO9" crossorigin="anonymous"></script>
 </head>
 <body>
 <main>
@@ -92,7 +92,9 @@
     </div>
     <details id="paired-details" class="card">
       <summary>Unlock link</summary>
-      <p class="muted">It holds no secret. If you lose it, <code>aura-server clients --link</code> prints it again.</p>
+      <p class="muted">It holds no secret in the clear: the server's discovery secret in it, which lets this page find
+        the server when its relays are gone, is encrypted for your passkey. If you lose it, <code>aura-server clients
+        --link</code> prints it again.</p>
       <textarea id="paired-link" readonly rows="5" aria-label="Unlock link"></textarea>
       <div class="actions">
         <button id="paired-copy" class="primary">Copy link</button>
@@ -111,6 +113,14 @@
     <div class="actions">
       <button id="unlock-start" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Unlock with passkey or security key</button>
     </div>
+    <details id="unlock-newlink" class="card" open hidden>
+      <summary>New unlock link</summary>
+      <p id="unlock-newlink-why" class="muted"></p>
+      <textarea id="unlock-newlink-value" readonly rows="5" aria-label="New unlock link"></textarea>
+      <div class="actions">
+        <button id="unlock-newlink-copy" class="primary">Copy link</button>
+      </div>
+    </details>
   </section>
 
   <section id="request" class="screen" hidden>
