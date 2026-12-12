@@ -2,149 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="light dark">
-<title>AURA unlock</title>
-<link rel="stylesheet" href="style.css" integrity="sha384-AU2LPRjN43wl3aNr6+iGQqNqf5DfHuJ3yMUyX7dd/xX73izhVAmmjS9FD4GjGW3W">
-<script type="module" src="main.js" integrity="sha384-WfqooGQYcSUaMuM8L/XHSdBMHOdAvaJziBK5EEfPcoxEuqSi7tTfCPKbPfX7At4p" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The AURA passkey page moved to bootlat.ch</title>
 </head>
 <body>
 <main>
-  <header class="appbar"><h1>AURA</h1></header>
+<h1>The passkey page moved to <a href="https://bootlat.ch/">bootlat.ch</a></h1>
+<p>The page that pairs and unlocks AURA servers with a passkey or a security key is now at
+<a href="https://bootlat.ch/">https://bootlat.ch/</a>. This address only shows this notice.</p>
 
-  <div id="steps" class="steps" hidden aria-hidden="true"><span>Create</span><span>Compare</span><span>Save</span></div>
-
-  <section id="banner" class="banner" role="status" hidden>
-    <svg id="banner-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
-    <div>
-      <strong id="banner-title"></strong>
-      <p id="banner-text"></p>
-      <details id="banner-details" hidden><summary>Details</summary><pre id="banner-detail"></pre></details>
-    </div>
-  </section>
-
-  <section id="home" class="screen" hidden>
-    <div class="hero">
-      <span class="tile" data-icon="lock"></span>
-      <h2>Unlock a server</h2>
-      <p>Your passkey knows its server. Choose it from your passkey list and confirm. To pair a new passkey or
-        security key, open the link that <code>aura-server add</code> shows. This page keeps nothing.</p>
-    </div>
-    <div class="actions">
-      <button id="select-start" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Select server</button>
-      <button id="select-other" class="secondary" hidden>Choose another passkey</button>
-    </div>
-    <details class="card" id="select-more">
-      <summary>Server not reachable? Enter its address</summary>
-      <label for="select-address">IP address and port</label>
-      <input id="select-address" type="text" inputmode="url" placeholder="192.0.2.10:9001" autocomplete="off" spellcheck="false">
-      <p class="muted">Only the address changes. The certificate and the server's identity still come from the passkey,
-        so a wrong address cannot impersonate your server.</p>
-    </details>
-    <form id="open-link" class="card">
-      <label for="link">Or open a link</label>
-      <input id="link" type="url" placeholder="https://…#unlock=…" autocomplete="off">
-      <button type="submit" class="secondary">Open</button>
-    </form>
-  </section>
-
-  <section id="pair" class="screen" hidden>
-    <div class="hero">
-      <span class="tile" data-icon="key"></span>
-      <h2>Pair a passkey</h2>
-      <p>Keep <code>aura-server add</code> running on the server. Your browser asks you to create a passkey (or
-        touch your security key) and then to confirm it once more.</p>
-    </div>
-    <div class="card"><dl><dt data-icon="server">Server</dt><dd class="mono" id="pair-server"></dd></dl></div>
-    <div class="card">
-      <label for="pair-name">Name in your passkey list</label>
-      <input id="pair-name" type="text" maxlength="64" autocomplete="off" spellcheck="false">
-      <p class="muted">The passkey provider (Apple, Google, a password manager) sees this name.</p>
-    </div>
-    <p id="pair-warning" class="muted" hidden>This server has an IPv6 address, so its passkey has no room for a random part.
-      A passkey for this server that this authenticator or password manager already holds is replaced by the new one.
-      After pairing, remove the old entry with <code>aura-server revoke</code>.</p>
-    <div class="actions">
-      <button id="pair-start" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Create passkey and pair</button>
-    </div>
-  </section>
-
-  <section id="code" class="screen" hidden>
-    <h2 class="title">Same code on the server?</h2>
-    <p id="code-value" class="code" aria-live="polite"></p>
-    <p class="muted centered">The server shows a code too. They must be exactly the same.</p>
-    <div class="actions">
-      <button id="code-match" class="primary"><svg class="icon" data-icon="check" viewBox="0 0 24 24"></svg>The codes match</button>
-      <button id="code-differ" class="secondary"><svg class="icon" data-icon="x" viewBox="0 0 24 24"></svg>They are different</button>
-    </div>
-  </section>
-
-  <section id="paired" class="screen" hidden>
-    <div class="hero">
-      <span class="tile ok" data-icon="check"></span>
-      <h2>Paired</h2>
-      <p id="paired-found">Next time, open this page and choose <strong>Select server</strong>. The passkey
-        knows where its server is. If the server's address ever changes, enter the new one there, or use the
-        unlock link below.</p>
-      <p id="paired-linked" hidden>This passkey is not in your passkey list, so this page cannot find the server
-        from it. Save this link: with it and your passkey or security key, any browser can unlock the server.</p>
-    </div>
-    <details id="paired-details" class="card">
-      <summary>Unlock link</summary>
-      <p class="muted">It holds no secret in the clear: the server's discovery secret in it, which lets this page find
-        the server when its relays are gone, is encrypted for your passkey. If you lose it, <code>aura-server clients
-        --link</code> prints it again.</p>
-      <textarea id="paired-link" readonly rows="5" aria-label="Unlock link"></textarea>
-      <div class="actions">
-        <button id="paired-copy" class="primary">Copy link</button>
-        <button id="paired-download" class="secondary">Download as file</button>
-      </div>
-    </details>
-  </section>
-
-  <section id="unlock" class="screen" hidden>
-    <div class="hero">
-      <span class="tile" data-icon="lock"></span>
-      <h2>Unlock</h2>
-      <p>Confirm with your passkey or security key to ask the server whether it is waiting for its disk key.</p>
-    </div>
-    <div class="card"><dl><dt data-icon="server">Server</dt><dd class="mono" id="unlock-server"></dd></dl></div>
-    <div class="actions">
-      <button id="unlock-start" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Unlock with passkey or security key</button>
-    </div>
-    <details id="unlock-newlink" class="card" open hidden>
-      <summary>New unlock link</summary>
-      <p id="unlock-newlink-why" class="muted"></p>
-      <textarea id="unlock-newlink-value" readonly rows="5" aria-label="New unlock link"></textarea>
-      <div class="actions">
-        <button id="unlock-newlink-copy" class="primary">Copy link</button>
-      </div>
-    </details>
-  </section>
-
-  <section id="request" class="screen" hidden>
-    <div class="hero">
-      <span class="tile" data-icon="unlock"></span>
-      <h2>Unlock <span id="request-host"></span>?</h2>
-      <p>This server is waiting for its disk key. Only unlock it if you expect it to be booting.</p>
-    </div>
-    <div class="card raised"><dl id="request-facts"></dl></div>
-    <div class="actions">
-      <button id="request-unlock" class="primary"><svg class="icon" data-icon="key" viewBox="0 0 24 24"></svg>Unlock</button>
-      <div class="pair">
-        <button id="request-later" class="secondary">Not now</button>
-        <button id="request-decline" class="danger">Decline</button>
-      </div>
-    </div>
-  </section>
-
-  <p id="status" class="status" role="status" hidden><span class="spinner"></span><span id="status-text"></span></p>
-
-  <footer>
-    This page runs entirely in your browser and talks to your server directly (WebRTC). Whoever serves this page
-    could change it, so only use a copy you trust: see <code>docs/passkey.md</code>.
-  </footer>
+<h2>Passkeys paired here must be paired again</h2>
+<p>A passkey belongs to the site it was created on. Passkeys created on
+<code>aura-unlock.github.io</code> cannot unlock anything on the new page, and nothing here
+unlocks any more. To keep unlocking with a passkey or a security key:</p>
+<ol>
+<li>On the server, set <code>page = "https://bootlat.ch/"</code> in the
+<code>[server.browser]</code> section of its configuration.</li>
+<li>Run <code>aura-server add</code> and open the link it prints. Pair the passkey or security
+key on the new page.</li>
+<li>Remove the old client: <code>aura-server clients</code> lists it, <code>aura-server revoke</code>
+removes it. You can then delete its passkey (named after the server) from your password manager
+or security key.</li>
+</ol>
+<p>The Android app and <code>aura-client</code> do not use this page and are not affected.</p>
 </main>
 </body>
 </html>

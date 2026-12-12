@@ -1,11 +1,9 @@
-# AURA passkey page
+# AURA passkey page (moved)
 
 The page that pairs and unlocks [AURA](https://github.com/aura-unlock) servers with a passkey
-or a security key (WebAuthn PRF / `hmac-secret`), served at <https://aura-unlock.github.io/>.
+or a security key moved to <https://bootlat.ch/>, the project's own host, which fetches the page
+of each signed release and checks it before serving it (AURA #106).
 
-These files are the build of `web/` in the AURA repository (`npm run build`); every commit
-names the AURA commit it was built from. Do not edit them here: changes go to AURA, and its
-`pages` workflow publishes them.
-
-The RP ID of passkeys created here is `aura-unlock.github.io`, so they only work on this
-origin. Hosting the page yourself works the same way; see `docs/passkey.md` in AURA.
+<https://aura-unlock.github.io/> now serves only a notice that says where the page went. The RP
+ID of passkeys created here was `aura-unlock.github.io`, so they only work on this origin: they
+have to be paired again on the new page. Nothing publishes to this repository any more.
